@@ -288,6 +288,12 @@ func revoked(path string, cert *ssh.Certificate) string {
 	}
 	k, err := krl.Parse(b)
 	if err != nil {
+		// krl v0.7.0 refuses a KRL that names an ssh-dss CA (x/crypto
+		// v0.59.0 removed DSA). Every certificate is refused until the list
+		// is regenerated, which is right, but the log must say so.
+		if strings.Contains(err.Error(), "CA key") && strings.Contains(err.Error(), "ssh-dss") {
+			return "KRL invalid: it names a DSA (ssh-dss) CA, which is refused since golang.org/x/crypto v0.59.0: regenerate the KRL without it (" + err.Error() + ")"
+		}
 		return "KRL invalid: " + err.Error()
 	}
 	if !k.Expires.IsZero() && !now().Before(k.Expires) {

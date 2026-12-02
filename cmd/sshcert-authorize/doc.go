@@ -4,7 +4,7 @@
 // lets a certificate in only on the hosts its domain grant names, the
 // ssh-domain-grant@core.aai.geant.org extension of the GÉANT/EuroHPC SSH CA
 // profile. It is a drop-in replacement for GÉANT's ssh-cert-authorize: same
-// flags, same arguments, same output; it differs in refusing what GÉANT's
+// flags, same arguments, same output on success; it differs in refusing what GÉANT's
 // lets in.
 //
 //	AuthorizedPrincipalsCommand /usr/local/bin/sshcert-authorize %u %k
@@ -30,14 +30,19 @@
 //     DSA (ssh-dss) key, or signed by a DSA CA, does not parse: DSA is gone
 //     from golang.org/x/crypto since v0.59.0, as it is from OpenSSH 10;
 //   - --krl is given and the list does not load, has expired, or revokes it;
+//     a KRL that names a DSA (ssh-dss) CA does not load since krl v0.7.0 and
+//     golang.org/x/crypto v0.59.0, so every certificate is refused (a MINOR
+//     behaviour change) with a log that says so: regenerate the KRL without
+//     the DSA CA;
 //   - it has no domain grant, unless --allow-no-grant is given;
 //   - its domain grant is malformed, whatever the flags: a grant that cannot
 //     be read is never taken for an absent one;
 //   - no pattern of its grant matches the host's domain;
 //   - USER has no principals file, or an empty one;
-//   - it names no principal, or an empty one: OpenSSH reads a certificate
-//     with no principals as valid for every principal, and sshd refuses it
-//     when it runs this command, but the command does not rely on that.
+//   - it names no principal, or an empty one, even next to a real one:
+//     OpenSSH reads a certificate with no principals as valid for every
+//     principal, and sshd refuses it when it runs this command, but the
+//     command does not rely on that.
 //
 // The host's domain is --domain, or the variable named by --domain-env, or
 // the lines of --domain-file (blank lines and lines beginning with '#'
