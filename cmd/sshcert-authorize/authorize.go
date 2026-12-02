@@ -13,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime/debug"
+	"slices"
 	"strings"
 	"time"
 
@@ -159,6 +160,16 @@ func authorize(c *config, user, blob, keyType string, lg *logger) ([]string, boo
 		lg.warningf("action=denied user=%s domain=%s reason=%s%s serial=%d ca_fingerprint=%s",
 			kv(user), kv(domain), kv(reason), strings.Join(more, ""), cert.Serial, caFP)
 		return nil, false
+	}
+	// A certificate with no principals is one OpenSSH reads as valid for
+	// every principal, and an empty principal names nobody. sshd refuses
+	// both when it runs this command, but that is sshd's check: nothing is
+	// printed for a certificate that names no one.
+	if len(cert.ValidPrincipals) == 0 {
+		return deny("certificate has no principals")
+	}
+	if slices.Contains(cert.ValidPrincipals, "") {
+		return deny("certificate has an empty principal")
 	}
 	if keyType != "" && keyType != cert.Type() {
 		return deny(fmt.Sprintf("key type %s is not the certificate's, %s", keyType, cert.Type()))
