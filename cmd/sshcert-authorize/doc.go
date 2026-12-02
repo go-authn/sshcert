@@ -32,7 +32,10 @@
 //   - its domain grant is malformed, whatever the flags: a grant that cannot
 //     be read is never taken for an absent one;
 //   - no pattern of its grant matches the host's domain;
-//   - USER has no principals file, or an empty one.
+//   - USER has no principals file, or an empty one;
+//   - it names no principal, or an empty one: OpenSSH reads a certificate
+//     with no principals as valid for every principal, and sshd refuses it
+//     when it runs this command, but the command does not rely on that.
 //
 // The host's domain is --domain, or the variable named by --domain-env, or
 // the lines of --domain-file (blank lines and lines beginning with '#'

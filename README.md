@@ -111,7 +111,8 @@ command only from a path owned by root and writable by no one else.
 On success the command prints the account's principals, one per line, and
 exits 0; sshd lets the certificate in if one of its principals is among
 them. On any refusal it prints nothing and exits 1. It refuses a certificate
-that does not parse or is not a user certificate; one with **no** domain
+that does not parse, is not a user certificate, or names no principal (or
+an empty one) instead of leaving that to sshd; one with **no** domain
 grant (unless `--allow-no-grant`); one whose grant is malformed (always);
 one granted for other hosts; and one for an account with no principals.
 
