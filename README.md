@@ -11,9 +11,9 @@ for GÉANT's `ssh-cert-authorize`. Pure Go, `CGO_ENABLED=0`.
 
 ```go
 // An issuer: a certificate for the hosts of one hosting entity.
-cert := &ssh.Certificate{ /* key, principal, validity... */ }
+cert := &ssh.Certificate{ /* key, at least one principal, validity... */ }
 err := sshcert.SetDomainGrant(cert, []string{"*.lumi.example.net", "login.example.org"})
-cert.SignCert(rand.Reader, ca)
+err = cert.SignCert(rand.Reader, ca) // refuses a certificate with no principal
 
 // A host: is this certificate meant for me?
 patterns, present, err := sshcert.DomainGrant(cert)
@@ -114,6 +114,9 @@ them. On any refusal it prints nothing and exits 1. It refuses a certificate
 that does not parse or is not a user certificate; one with **no** domain
 grant (unless `--allow-no-grant`); one whose grant is malformed (always);
 one granted for other hosts; and one for an account with no principals.
+A certificate for a DSA (`ssh-dss`) key, or signed by a DSA CA, does not
+parse and is refused as unreadable: DSA is gone from `golang.org/x/crypto`
+since v0.59.0, as it is from OpenSSH 10.
 
 ### A drop-in for GÉANT's `ssh-cert-authorize`
 

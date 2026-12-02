@@ -26,7 +26,9 @@
 //
 // A certificate is refused when
 //
-//   - it does not parse, or is not a user certificate;
+//   - it does not parse, or is not a user certificate; a certificate for a
+//     DSA (ssh-dss) key, or signed by a DSA CA, does not parse: DSA is gone
+//     from golang.org/x/crypto since v0.59.0, as it is from OpenSSH 10;
 //   - --krl is given and the list does not load, has expired, or revokes it;
 //   - it has no domain grant, unless --allow-no-grant is given;
 //   - its domain grant is malformed, whatever the flags: a grant that cannot

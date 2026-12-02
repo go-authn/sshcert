@@ -17,9 +17,13 @@
 // no grant at all (see its documentation for why).
 //
 //	// Issuing
-//	cert := &ssh.Certificate{ /* ... */ }
+//	cert := &ssh.Certificate{ /* key, at least one principal, validity... */ }
 //	if err := sshcert.SetDomainGrant(cert, []string{"*.example.org"}); err != nil { ... }
-//	cert.SignCert(rand.Reader, ca)
+//	if err := cert.SignCert(rand.Reader, ca); err != nil { ... }
+//
+// SignCert's error must be checked: since golang.org/x/crypto v0.59.0 it
+// refuses a certificate with no principal, or with an empty one, and leaves
+// it unsigned. A domain grant does not stand in for a principal.
 //
 //	// Checking
 //	patterns, present, err := sshcert.DomainGrant(cert)
