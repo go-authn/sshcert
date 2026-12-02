@@ -1,0 +1,20 @@
+// SPDX-License-Identifier: BSD-3-Clause
+
+package main
+
+// Three Ed25519 user certificates signed with golang.org/x/crypto v0.58.0,
+// the last release whose SignCert signs a certificate with no principal or
+// with an empty one: all are well-formed, carry a domain grant for
+// ["login.example.org"], and never expire. They cannot be regenerated with
+// a later x/crypto, hence the constants.
+const (
+	// noPrincipalCert has an empty principal list, which OpenSSH reads as
+	// valid for every principal; serial 201.
+	noPrincipalCert = "AAAAIHNzaC1lZDI1NTE5LWNlcnQtdjAxQG9wZW5zc2guY29tAAAAICaf3V3pdbdNTeJ0MgjZ6o+3cKQsrCnzLrSUsoY6xxjGAAAAIEFhlpzIizFTQT8EZDLwM1uPgo1cVryMTlVBxFK78K14AAAAAAAAAMkAAAABAAAAEnByaW5jaXBhbHMgZml4dHVyZQAAAAAAAAAAAAAAAP//////////AAAAAAAAAFYAAAAKcGVybWl0LXB0eQAAAAAAAAAjc3NoLWRvbWFpbi1ncmFudEBjb3JlLmFhaS5nZWFudC5vcmcAAAAZAAAAFVsibG9naW4uZXhhbXBsZS5vcmciXQAAAAAAAAAzAAAAC3NzaC1lZDI1NTE5AAAAIOPRI7lGssKjqCVyRdvjc2lbbPaypDXM38v9u0QrBy0FAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAEMWPlX+iSLvuq+8YHPJzoDIHhJc5ZlcOppR4Yzv5y9xN6szkhIJdAVZaltI2SSjxntE8Wm/Nnm7ie/oln3nsC"
+
+	// emptyPrincipalCert has one principal, the empty string; serial 202.
+	emptyPrincipalCert = "AAAAIHNzaC1lZDI1NTE5LWNlcnQtdjAxQG9wZW5zc2guY29tAAAAIIdH1eK0J/y1X9mM7kTrMHQjoGDrz96mXU6swv367oOqAAAAIGU7kGW926xYhCNbl+JA6nVGvE6hsI5L8Iop07BaSEd/AAAAAAAAAMoAAAABAAAAEnByaW5jaXBhbHMgZml4dHVyZQAAAAQAAAAAAAAAAAAAAAD//////////wAAAAAAAABWAAAACnBlcm1pdC1wdHkAAAAAAAAAI3NzaC1kb21haW4tZ3JhbnRAY29yZS5hYWkuZ2VhbnQub3JnAAAAGQAAABVbImxvZ2luLmV4YW1wbGUub3JnIl0AAAAAAAAAMwAAAAtzc2gtZWQyNTUxOQAAACC8KqyXB1ZsQudx7ayV1XTqvt+Ozy/hbDDu3ZhC9ZyvyQAAAFMAAAALc3NoLWVkMjU1MTkAAABARpzQiBnOe0TA5ZRIDrQwhlHkzCyQTKdi5MToNIyMptL2gawaAyBElHIRjmYNdC5J3MaOLr0hxcGQMsYRgCI1Cg=="
+
+	// mixedPrincipalCert has the test principal and an empty one; serial 203.
+	mixedPrincipalCert = "AAAAIHNzaC1lZDI1NTE5LWNlcnQtdjAxQG9wZW5zc2guY29tAAAAICNNDx1fHM2sAYXGdOJ8K7LrzN6cAsS4Dtbi+3zucamQAAAAIBPF++CzQYCBJBm+suK6GGhydA7GHDmIyfEvKwHwi96uAAAAAAAAAMsAAAABAAAAEnByaW5jaXBhbHMgZml4dHVyZQAAAB0AAAAVYWJjMTIzQG15YWNjZXNzaWQub3JnAAAAAAAAAAAAAAAA//////////8AAAAAAAAAVgAAAApwZXJtaXQtcHR5AAAAAAAAACNzc2gtZG9tYWluLWdyYW50QGNvcmUuYWFpLmdlYW50Lm9yZwAAABkAAAAVWyJsb2dpbi5leGFtcGxlLm9yZyJdAAAAAAAAADMAAAALc3NoLWVkMjU1MTkAAAAg36G3b/OOLC46zXWnqMO0NoHzOq6tdZ80gqITK6IDQsEAAABTAAAAC3NzaC1lZDI1NTE5AAAAQBBSrXweM3h+G1O/Jg6V3hQ4XM1yguNty27KFLFE7Kx1+eXcRF+AKnjTDIkDAD5d9e0S12smv53pyTBL3Hm7NAk="
+)
