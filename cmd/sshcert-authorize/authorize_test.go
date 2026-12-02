@@ -130,7 +130,9 @@ func TestDecisions(t *testing.T) {
 	// Another extension name, as GÉANT's --extension.
 	other := cert(t, e.ca, 5, nil)
 	other.Permissions.Extensions["grant@example.org"] = `["login.example.org"]`
-	other.SignCert(rand.Reader, e.ca)
+	if err := other.SignCert(rand.Reader, e.ca); err != nil {
+		t.Fatal(err)
+	}
 	e.expect("--extension", true, "extension=grant@example.org", "", append([]string{"--extension", "grant@example.org"}, append(d, "alice", blob(other))...)...)
 	e.expect("--extension, default name", false, "no domain grant", "", append(d, "alice", blob(other))...)
 
@@ -148,7 +150,9 @@ func TestDecisions(t *testing.T) {
 	e.expect("a plain key", false, "a ssh-ed25519 key, not a certificate", "", append(d, "alice", blob(e.ca.PublicKey()))...)
 	hc := cert(t, e.ca, 7, ptr(`["login.example.org"]`))
 	hc.CertType = ssh.HostCert
-	hc.SignCert(rand.Reader, e.ca)
+	if err := hc.SignCert(rand.Reader, e.ca); err != nil {
+		t.Fatal(err)
+	}
 	e.expect("a host certificate", false, "not a user certificate", "", append(d, "alice", blob(hc))...)
 
 	// Users and principals.

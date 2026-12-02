@@ -11,9 +11,9 @@ for GÉANT's `ssh-cert-authorize`. Pure Go, `CGO_ENABLED=0`.
 
 ```go
 // An issuer: a certificate for the hosts of one hosting entity.
-cert := &ssh.Certificate{ /* key, principal, validity... */ }
+cert := &ssh.Certificate{ /* key, at least one principal, validity... */ }
 err := sshcert.SetDomainGrant(cert, []string{"*.lumi.example.net", "login.example.org"})
-cert.SignCert(rand.Reader, ca)
+err = cert.SignCert(rand.Reader, ca) // refuses a certificate with no principal
 
 // A host: is this certificate meant for me?
 patterns, present, err := sshcert.DomainGrant(cert)
@@ -115,12 +115,18 @@ that does not parse, is not a user certificate, or names no principal (or
 an empty one) instead of leaving that to sshd; one with **no** domain
 grant (unless `--allow-no-grant`); one whose grant is malformed (always);
 one granted for other hosts; and one for an account with no principals.
+A certificate for a DSA (`ssh-dss`) key, or signed by a DSA CA, does not
+parse and is refused as unreadable: DSA is gone from `golang.org/x/crypto`
+since v0.59.0, as it is from OpenSSH 10. A certificate with a real principal
+**and** an empty one is refused too (`certificate has an empty principal`),
+even though sshd may match its real principal: the command refuses what names
+nobody rather than rely on sshd's reading.
 
 ### A drop-in for GÉANT's `ssh-cert-authorize`
 
 Same arguments (`%u %k`, the certificate on stdin when `%k` is absent; an
 optional third argument, `%t`, must be the certificate's type), same flags,
-same output, same key=value logs (`action=cert_processed`, `action=denied`,
+same output on success, same key=value logs (`action=cert_processed`, `action=denied`,
 `action=authorized`, with `serial` and `ca_fingerprint`), to syslog facility
 AUTH by default:
 
@@ -148,6 +154,7 @@ What differs is what it refuses, and the matching of the specification:
 | `?`, `[...]`, `\` in a pattern | read as `path.Match` syntax | invalid pattern |
 | account name with `/` | joined to the principals directory | refused |
 | empty `--principals-dir` | reads `./<account>` | refused |
+| no principals, or an empty one (also next to a real one) | no check of its own; left to sshd | refuses (`certificate has no principals` / `an empty principal`) |
 
 ### Why fail-closed: the multi-CA scenario
 
@@ -189,6 +196,16 @@ read. Use it when the list is fetched and may go stale, or when sshd's
 configuration cannot be changed; it can be combined with `RevokedKeys`.
 With one-hour certificates, revocation matters little for the federation's
 CA; it matters for a long-lived site CA.
+
+**Behaviour change (MINOR), with `golang.org/x/crypto` v0.59.0 and
+`go-authn/krl` v0.7.0:** a KRL whose certificate section names an `ssh-dss`
+(DSA) CA no longer parses, as in OpenSSH 10, and `--krl` then refuses
+**every** certificate (it fails closed: reading the list as empty would let
+in what it was meant to keep out). The log says
+`reason="KRL invalid: it names a DSA (ssh-dss) CA ... regenerate the KRL
+without it"`. Remedy: regenerate the KRL without the DSA CA's section
+(`ssh-keygen -k`, from a spec file that does not name it; a DSA CA can no
+longer sign a certificate this command would read anyway), and distribute it.
 
 ## Judged by others
 

@@ -3,8 +3,8 @@ module github.com/go-authn/sshcert
 go 1.27.4
 
 require (
-	github.com/go-authn/krl v0.6.1
-	golang.org/x/crypto v0.58.0
+	github.com/go-authn/krl v0.7.0
+	golang.org/x/crypto v0.59.0
 )
 
-require golang.org/x/sys v0.49.0 // indirect
+require golang.org/x/sys v0.50.0 // indirect
